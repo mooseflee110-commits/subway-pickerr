@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>서울 지하철 랜덤 뽑기</title>
+    <style>
+        :root {
+            --bg-color: #121214;
+            --card-color: #1e1e24;
+            --accent-color: #6366f1;
+            --naver-color: #03c75a; 
+            --text-color: #ffffff;
+            --text-sub: #9ca3af;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+            padding: 24px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            color: var(--text-sub);
+            font-size: 0.9rem;
+            margin-bottom: 32px;
+        }
+
+        .card {
+            background-color: var(--card-color);
+            border-radius: 24px;
+            padding: 40px 24px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+            margin-bottom: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: transform 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .badge-container {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            height: 28px;
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 12px;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .station-name {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 12px 0;
+            letter-spacing: -1px;
+            min-height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            word-break: keep-all;
+        }
+
+        .station-eng {
+            color: var(--text-sub);
+            font-size: 1rem;
+            min-height: 24px;
+            margin-bottom: 8px;
+        }
+
+        .station-code {
+            font-size: 0.85rem;
+            color: var(--accent-color);
+            font-weight: 600;
+            opacity: 0.8;
+        }
+
+        .map-container {
+            height: 50px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .map-container.show {
+            opacity: 1;
+        }
+
+        .map-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: rgba(3, 199, 90, 0.1);
+            color: var(--naver-color);
+            border: 1px solid rgba(3, 199, 90, 0.2);
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .map-link:hover {
+            background-color: var(--naver-color);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            color: white;
+            border: none;
+            padding: 18px 0;
+            width: 100%;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn:disabled {
+            background: #4b5563;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        .line-1 { background-color: #003da5; }
+        .line-2 { background-color: #37b44a; }
+        .line-3 { background-color: #fa5f2c; }
+        .line-4 { background-color: #47b5e6; }
+        .line-5 { background-color: #996cac; }
+        .line-6 { background-color: #b97d4b; }
+        .line-7 { background-color: #69771c; }
+        .line-8 { background-color: #e5296e; }
+        .line-9 { background-color: #d1a62c; }
+        .line-suin { background-color: #f5a623; }
+        .line-gyeongui { background-color: #77c4a3; }
+        .line-airport { background-color: #0090d2; }
+        .line-shinbundang { background-color: #d4003b; }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .rolling { opacity: 0.5; transform: scale(0.95); }
+        .picked { animation: bounce 0.4s ease-out; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🚉 서울 지하철 랜덤 뽑기</h1>
+        <div class="subtitle">어디로 갈지 고민될 땐 돌려보세요!</div>
+
+        <div class="card" id="stationCard">
+            <div class="badge-container" id="badgeContainer">
+                <span class="badge">준비 완료</span>
+            </div>
+            <div class="station-name" id="stationName">??역</div>
+            <div class="station-eng" id="stationEng">Click Shuffle Below</div>
+            <div class="station-code" id="stationCode">Code: ---</div>
+        </div>
+
+        <div class="map-container" id="mapContainer">
+            <a href="#" target="_blank" class="map-link" id="mapLink">
+                네이버 지도에서 위치 보기 🗺️
+            </a>
+        </div>
+
+        <button class="btn" id="shuffleBtn" onclick="startShuffle()">지하철역 뽑기 🎲</button>
+    </div>
+
+    <script>
+        const stationData = [{"line": "01호선", "name": "종로3가", "code": "130", "eng": "Jongno 3(sam)-ga"}, {"line": "01호선", "name": "노량진", "code": "136", "eng": "Noryangjin"}, {"line": "01호선", "name": "신길", "code": "138", "eng": "Singil"}, {"line": "01호선", "name": "청산", "code": "100-1", "eng": "Cheongsan"}, {"line": "01호선", "name": "대방", "code": "137", "eng": "Daebang"}, {"line": "01호선", "name": "소요산", "code": "100", "eng": "Soyosan"}, {"line": "01호선", "name": "시청", "code": "132", "eng": "City Hall"}, {"line": "01호선", "name": "온수", "code": "145", "eng": "Onsu"}, {"line": "01호선", "name": "신도림", "code": "140", "eng": "Sindorim"}, {"line": "01호선", "name": "동두천", "code": "101", "eng": "Dongducheon"}, {"line": "01호선", "name": "영등포", "code": "139", "eng": "Yeongdeungpo"}, {"line": "01호선", "name": "구로", "code": "141", "eng": "Guro"}, {"line": "01호선", "name": "동대문", "code": "128", "eng": "Dongdaemun"}, {"line": "01호선", "name": "종로5가", "code": "129", "eng": "Jongno 5(o)-ga"}, {"line": "01호선", "name": "종각", "code": "131", "eng": "Jonggak"}, {"line": "01호선", "name": "서울역", "code": "133", "eng": "Seoul Station"}, {"line": "01호선", "name": "남영", "code": "134", "eng": "Namyeong"}, {"line": "01호선", "name": "용산", "code": "135", "eng": "Yongsan"}, {"line": "01호선", "name": "구일", "code": "142", "eng": "Guil"}, {"line": "01호선", "name": "개봉", "code": "143", "eng": "Gaebong"}, {"line": "01호선", "name": "오류동", "code": "144", "eng": "Oryu-dong"}, {"line": "01호선", "name": "제기동", "code": "126", "eng": "Jegidong"}, {"line": "01호선", "name": "신설동", "code": "127", "eng": "Sinseoldong"}, {"line": "01호선", "name": "동묘앞", "code": "125", "eng": "Dongmyo"}, {"line": "01호선", "name": "가산디지털단지", "code": "P142", "eng": "Gasan Digital Complex"}, {"line": "01호선", "name": "독산", "code": "P143", "eng": "Doksan"}, {"line": "01호선", "name": "금천구청", "code": "P144", "eng": "Geumcheon-gu Office"}, {"line": "01호선", "name": "석수", "code": "P145", "eng": "Seoksu"}, {"line": "01호선", "name": "관악", "code": "P146", "eng": "Gwanak"}, {"line": "01호선", "name": "안양", "code": "P147", "eng": "Anyang"}, {"line": "01호선", "name": "명학", "code": "P148", "eng": "Myeonghak"}, {"line": "01호선", "name": "금정", "code": "P149", "eng": "Geumjeong"}, {"line": "01호선", "name": "군포", "code": "P150", "eng": "Gunpo"}, {"line": "01호선", "name": "당정", "code": "P151", "eng": "Dangjeong"}, {"line": "01호선", "name": "의왕", "code": "P152", "eng": "Uiwang"}, {"line": "01호선", "name": "성균관대", "code": "P153", "eng": "Sungkyunkwan Univ."}, {"line": "01호선", "name": "화서", "code": "P154", "eng": "Hwaseo"}, {"line": "01호선", "name": "수원", "code": "P155", "eng": "Suwon"}, {"line": "01호선", "name": "세류", "code": "P156", "eng": "Seryu"}, {"line": "01호선", "name": "독정", "code": "P157", "eng": "Dokjeong"}, {"line": "01호선", "name": "병점", "code": "P157", "eng": "Byeongjeom"}, {"line": "01호선", "name": "세마", "code": "P158", "eng": "Sema"}, {"line": "01호선", "name": "오산대", "code": "P159", "eng": "Osandaeo"}, {"line": "01호선", "name": "오산", "code": "P160", "eng": "Osan"}, {"line": "01호선", "name": "진위", "code": "P161", "eng": "Jinwi"}, {"line": "01호선", "name": "송탄", "code": "P162", "eng": "Songtan"}, {"line": "01호선", "name": "서정리", "code": "P163", "eng": "Seojeongri"}, {"line": "01호선", "name": "지제", "code": "P164", "eng": "Jije"}, {"line": "01호선", "name": "평택", "code": "P165", "eng": "Pyeongtek"}, {"line": "01호선", "name": "성환", "code": "P166", "eng": "Seonghwan"}, {"line": "01호선", "name": "직산", "code": "P167", "eng": "Jiksan"}, {"line": "01호선", "name": "두정", "code": "P168", "eng": "Dujeong"}, {"line": "01호선", "name": "천안", "code": "P169", "eng": "Cheonan"}, {"line": "01호선", "name": "당진", "code": "P170", "eng": "Dangjin"}, {"line": "01호선", "name": "봉명", "code": "P170", "eng": "Bongmyeong"}, {"line": "01호선", "name": "쌍용", "code": "P171", "eng": "Ssangyong"}, {"line": "01호선", "name": "아산", "code": "P172", "eng": "Asan"}, {"line": "01호선", "name": "탕정", "code": "P173", "eng": "Tangjeong"}, {"line": "01호선", "name": "배방", "code": "P174", "eng": "Baebang"}, {"line": "01호선", "name": "신창", "code": "P177", "eng": "Sinchang"}, {"line": "01호선", "name": "서동탄", "code": "P157-1", "eng": "Seodongtan"}, {"line": "01호선", "name": "광명", "code": "P144-1", "eng": "Gwangmyeong"}, {"line": "01호선", "name": "산본", "code": "P150-1", "eng": "Sanbon"}, {"line": "01호선", "name": "의정부", "code": "110", "eng": "Uijeongbu"}, {"line": "01호선", "name": "회룡", "code": "111", "eng": "Hoeryong"}, {"line": "01호선", "name": "망월사", "code": "112", "eng": "Mangwolsa"}, {"line": "01호선", "name": "도봉산", "code": "113", "eng": "Dobongsan"}, {"line": "01호선", "name": "도봉", "code": "114", "eng": "Dobong"}, {"line": "01호선", "name": "방학", "code": "115", "eng": "Banghak"}, {"line": "01호선", "name": "창동", "code": "116", "eng": "Chang-dong"}, {"line": "01호선", "name": "녹천", "code": "117", "eng": "Nokcheon"}, {"line": "01호선", "name": "월계", "code": "118", "eng": "Wolgye"}, {"line": "01호선", "name": "광운대", "code": "119", "eng": "Kwangwoon Univ."}, {"line": "01호선", "name": "석계", "code": "120", "eng": "Seokgye"}, {"line": "01호선", "name": "신이문", "code": "121", "eng": "Sinimun"}, {"line": "01호선", "name": "외대앞", "code": "122", "eng": "Hankuk Univ. of Foreign Studies"}, {"line": "01호선", "name": "회기", "code": "123", "eng": "Hoegi"}, {"line": "01호선", "name": "청량리", "code": "124", "eng": "Cheongnyangni"}, {"line": "01호선", "name": "동두천중앙", "code": "102", "eng": "Dongducheon jungang"}, {"line": "01호선", "name": "보산", "code": "101-1", "eng": "Bosan"}, {"line": "01호선", "name": "지행", "code": "103", "eng": "Jihaeng"}, {"line": "01호선", "name": "덕정", "code": "104", "eng": "Deokjeong"}, {"line": "01호선", "name": "덕계", "code": "105", "eng": "Deokgye"}, {"line": "01호선", "name": "양주", "code": "106", "eng": "Yangju"}, {"line": "01호선", "name": "녹양", "code": "107", "eng": "Nogyang"}, {"line": "01호선", "name": "가능", "code": "108", "eng": "Ganeung"}, {"line": "02호선", "name": "용두", "code": "211-1", "eng": "Yongdu"}, {"line": "02호선", "name": "신답", "code": "211-2", "eng": "Sindap"}, {"line": "02호선", "name": "용답", "code": "211-4", "eng": "Yongdap"}, {"line": "02호선", "name": "도두리", "code": "211-3", "eng": "Dodu-ri"}, {"line": "02호선", "name": "시청", "code": "201", "eng": "City Hall"}, {"line": "02호선", "name": "을지로입구", "code": "202", "eng": "Euljiro 1(il)-ga"}, {"line": "02호선", "name": "uljiro3", "code": "203", "eng": "Euljiro 3(sam)-ga"}, {"line": "02호선", "name": "을지로4가", "code": "204", "eng": "Euljiro 4(sa)-ga"}, {"line": "02호선", "name": "동대문역사문화공원", "code": "205", "eng": "Dongdaemun History & Culture Park"}, {"line": "02호선", "name": "신당", "code": "206", "eng": "Sindang"}, {"line": "02호선", "name": "상왕십리", "code": "207", "eng": "Sangwangsimni"}, {"line": "02호선", "name": "왕십리", "code": "208", "eng": "Wangsimni"}, {"line": "02호선", "name": "한양대", "code": "209", "eng": "Hanyang Univ."}, {"line": "02호선", "name": "뚝섬", "code": "210", "eng": "Ttukseom"}, {"line": "02호선", "name": "성수", "code": "211", "eng": "Seongsu"}, {"line": "02호선", "name": "건대입구", "code": "212", "eng": "Konkuk Univ."}, {"line": "02호선", "name": "구의", "code": "213", "eng": "Guui"}, {"line": "02호선", "name": "강변", "code": "214", "eng": "Gangbyan"}, {"line": "02호선", "name": "잠실나루", "code": "215", "eng": "Jamsillaru"}, {"line": "02호선", "name": "잠실", "code": "216", "eng": "Jamsil"}, {"line": "02호선", "name": "잠실새내", "code": "217", "eng": "Jamsilsaene"}, {"line": "02호선", "name": "종합운동장", "code": "218", "eng": "Sports Complex"}, {"line": "02호선", "name": "삼성", "code": "219", "eng": "Samseong"}, {"line": "02호선", "name": "선릉", "code": "220", "eng": "Seolleung"}, {"line": "02호선", "name": "역삼", "code": "221", "eng": "Yeoksam"}, {"line": "02호선", "name": "강남", "code": "222", "eng": "Gangnam"}, {"line": "02호선", "name": "교대", "code": "223", "eng": "Seoul Nat'l Univ. of Education"}, {"line": "02호선", "name": "서초", "code": "224", "eng": "Seocho"}, {"line": "02호선", "name": "방배", "code": "225", "eng": "Bangbae"}, {"line": "02호선", "name": "사당", "code": "226", "eng": "Sadang"}, {"line": "02호선", "name": "낙성대", "code": "227", "eng": "Nakseongdae"}, {"line": "02호선", "name": "서울대입구", "code": "228", "eng": "Seoul Nat'l Univ."}, {"line": "02호선", "name": "봉천", "code": "229", "eng": "Bongcheon"}, {"line": "02호선", "name": "신림", "code": "230", "eng": "Sillim"}, {"line": "02호선", "name": "신대방", "code": "231", "eng": "Sindaebang"}, {"line": "02호선", "name": "구로디지털단지", "code": "232", "eng": "Guro Digital Complex"}, {"line": "02호선", "name": "대림", "code": "233", "eng": "Daerim"}, {"line": "02호선", "name": "신도림", "code": "234", "eng": "Sindorim"}, {"line": "02호선", "name": "문래", "code": "235", "eng": "Mullae"}, {"line": "02호선", "name": "영등포구청", "code": "236", "eng": "Yeongdeungpo-gu Office"}, {"line": "02호선", "name": "당산", "code": "237", "eng": "Dangsan"}, {"line": "02호선", "name": "합정", "code": "238", "eng": "Hapjeong"}, {"line": "02호선", "name": "홍대입구", "code": "239", "eng": "Hongik Univ."}, {"line": "02호선", "name": "신촌", "code": "240", "eng": "Sinchon"}, {"line": "02호선", "name": "이대", "code": "241", "eng": "Ewha Womans Univ."}, {"line": "02호선", "name": "아현", "code": "242", "eng": "Ahyeon"}, {"line": "02호선", "name": "충정로", "code": "243", "eng": "Chungjeongno"}, {"line": "02호선", "name": "신정네거리", "code": "234-3", "eng": "Sinjeongnegeori"}, {"line": "02호선", "name": "양천구청", "code": "234-2", "eng": "Yangcheon-gu Office"}, {"line": "02호선", "name": "도림천", "code": "234-1", "eng": "Dorimcheon"}, {"line": "02호선", "name": "까치산", "code": "234-4", "eng": "Kkachisan"}, {"line": "03호선", "name": "지축", "code": "319", "eng": "Jichuk"}, {"line": "03호선", "name": "구파발", "code": "320", "eng": "Gupabal"}, {"line": "03호선", "name": "연신내", "code": "321", "eng": "Yeonsinnae"}, {"line": "03호선", "name": "불광", "code": "322", "eng": "Bulgwang"}, {"line": "03호선", "name": "녹번", "code": "323", "eng": "Nokbeon"}, {"line": "03호선", "name": "홍제", "code": "324", "eng": "Hongje"}, {"line": "03호선", "name": "무악재", "code": "325", "eng": "Muakjae"}, {"line": "03호선", "name": "독립문", "code": "326", "eng": "Dongnimmun"}, {"line": "03호선", "name": "경복궁", "code": "327", "eng": "Gyeongbokgung"}, {"line": "03호선", "name": "안국", "code": "328", "eng": "Anguk"}, {"line": "03호선", "name": "종로3가", "code": "329", "eng": "Jongno 3(sam)-ga"}, {"line": "03호선", "name": "을지로3가", "code": "330", "eng": "Euljiro 3(sam)-ga"}, {"line": "03호선", "name": "충무로", "code": "331", "eng": "Chungmuro"}, {"line": "03호선", "name": "동대입구", "code": "332", "eng": "Dongguk Univ."}, {"line": "03호선", "name": "약수", "code": "333", "eng": "Yaksu"}, {"line": "03호선", "name": "금호", "code": "334", "eng": "Geumho"}, {"line": "03호선", "name": "옥수", "code": "335", "eng": "Oksu"}, {"line": "03호선", "name": "압구정", "code": "336", "eng": "Apgujeong"}, {"line": "03호선", "name": "신사", "code": "337", "eng": "Sinsa"}, {"line": "03호선", "name": "잠원", "code": "338", "eng": "Jamwon"}, {"line": "03호선", "name": "고속터미널", "code": "339", "eng": "Express Bus Terminal"}, {"line": "03호선", "name": "교대", "code": "340", "eng": "Seoul Nat'l Univ. of Education"}, {"line": "03호선", "name": "남부터미널", "code": "341", "eng": "Nambu Bus Terminal"}, {"line": "03호선", "name": "양재", "code": "342", "eng": "Yangjae"}, {"line": "03호선", "name": "매봉", "code": "343", "eng": "Maebong"}, {"line": "03호선", "name": "도곡", "code": "344", "eng": "Dogok"}, {"line": "03호선", "name": "대치", "code": "345", "eng": "Daechi"}, {"line": "03호선", "name": "학여울", "code": "346", "eng": "Hangnyeoul"}, {"line": "03호선", "name": "대청", "code": "347", "eng": "Daecheong"}, {"line": "03호선", "name": "일원", "code": "348", "eng": "Irwon"}, {"line": "03호선", "name": "수서", "code": "349", "eng": "Suseo"}, {"line": "03호선", "name": "가락시장", "code": "350", "eng": "Garak Market"}, {"line": "03호선", "name": "경찰병원", "code": "351", "eng": "National Police Hospital"}, {"line": "03호선", "name": "오금", "code": "352", "eng": "Ogeum"}, {"line": "03호선", "name": "대화", "code": "309", "eng": "Daehwa"}, {"line": "03호선", "name": "주엽", "code": "310", "eng": "Juyeop"}, {"line": "03호선", "name": "정발산", "code": "311", "eng": "Jeongbalsan"}, {"line": "03호선", "name": "마두", "code": "312", "eng": "Madu"}, {"line": "03호선", "name": "백석", "code": "313", "eng": "Baekseok"}, {"line": "03호선", "name": "대곡", "code": "314", "eng": "Daegok"}, {"line": "03호선", "name": "화정", "code": "315", "eng": "Hwajeong"}, {"line": "03호선", "name": "원당", "code": "316", "eng": "Wondang"}, {"line": "03호선", "name": "삼송", "code": "317", "eng": "Samsong"}, {"line": "03호선", "name": "원흥", "code": "318", "eng": "Wonheung"}, {"line": "04호선", "name": "당고개", "code": "409", "eng": "Danggogae"}, {"line": "04호선", "name": "상계", "code": "410", "eng": "Sanggye"}, {"line": "04호선", "name": "노원", "code": "411", "eng": "Nowon"}, {"line": "04호선", "name": "창동", "code": "412", "eng": "Chang-dong"}, {"line": "04호선", "name": "쌍문", "code": "413", "eng": "Ssangmun"}, {"line": "04호선", "name": "수유", "code": "414", "eng": "Suyu"}, {"line": "04호선", "name": "미아", "code": "415", "eng": "Mia"}, {"line": "04호선", "name": "미아사거리", "code": "416", "eng": "Miasageri"}, {"line": "04호선", "name": "길음", "code": "417", "eng": "Gireum"}, {"line": "04호선", "name": "성신여대입구", "code": "418", "eng": "Sungshin Womens Univ."}, {"line": "04호선", "name": "한성대입구", "code": "419", "eng": "Hansung Univ."}, {"line": "04호선", "name": "혜화", "code": "420", "eng": "Hyehwa"}, {"line": "04호선", "name": "동대문", "code": "421", "eng": "Dongdaemun"}, {"line": "04호선", "name": "동대문역사문화공원", "code": "422", "eng": "Dongdaemun History & Culture Park"}, {"line": "04호선", "name": "충무로", "code": "423", "eng": "Chungmuro"}, {"line": "04호선", "name": "명동", "code": "424", "eng": "Myeong-dong"}, {"line": "04호선", "name": "회현", "code": "425", "eng": "Hoehyeon"}, {"line": "04호선", "name": "서울역", "code": "426", "eng": "Seoul Station"}, {"line": "04호선", "name": "숙대입구", "code": "427", "eng": "Sookmyung Womens Univ."}, {"line": "04호선", "name": "삼각지", "code": "428", "eng": "Samgakji"}, {"line": "04호선", "name": "신용산", "code": "429", "eng": "Sinyongsan"}, {"line": "04호선", "name": "이촌", "code": "430", "eng": "Ichon"}, {"line": "04호선", "name": "동작", "code": "431", "eng": "Dongjak"}, {"line": "04호선", "name": "총신대입구", "code": "432", "eng": "Chongshin Univ."}, {"line": "04호선", "name": "사당", "code": "433", "eng": "Sadang"}, {"line": "04호선", "name": "남태령", "code": "434", "eng": "Namtaeryeong"}, {"line": "04호선", "name": "선바위", "code": "435", "eng": "Seonbawi"}, {"line": "04호선", "name": "경마공원", "code": "436", "eng": "LetsRun Park"}, {"line": "04호선", "name": "대공원", "code": "437", "eng": "Seoul Grand Park"}, {"line": "04호선", "name": "과천", "code": "438", "eng": "Gwacheon"}, {"line": "04호선", "name": "정부과천청사", "code": "439", "eng": "Government Complex Gwacheon"}, {"line": "04호선", "name": "인덕원", "code": "440", "eng": "Indeogwon"}, {"line": "04호선", "name": "평촌", "code": "441", "eng": "Pyeongchon"}, {"line": "04호선", "name": "범계", "code": "442", "eng": "Beomgye"}, {"line": "04호선", "name": "금정", "code": "443", "eng": "Geumjeong"}, {"line": "04호선", "name": "산본", "code": "444", "eng": "Sanbon"}, {"line": "04호선", "name": "수리산", "code": "445", "eng": "Surisan"}, {"line": "04호선", "name": "대야미", "code": "446", "eng": "Daeyami"}, {"line": "04호선", "name": "반월", "code": "447", "eng": "Banwol"}, {"line": "04호선", "name": "상록수", "code": "448", "eng": "Sangroksoo"}, {"line": "04호선", "name": "한대앞", "code": "449", "eng": "Hanyang Univ. at Ansan"}, {"line": "04호선", "name": "중앙", "code": "450", "eng": "Jungang"}, {"line": "04호선", "name": "고잔", "code": "451", "eng": "Gojan"}, {"line": "04호선", "name": "초지", "code": "452", "eng": "Choji"}, {"line": "04호선", "name": "안산", "code": "453", "eng": "Ansan"}, {"line": "04호선", "name": "신길온천", "code": "454", "eng": "Singil oncheon"}, {"line": "04호선", "name": "정왕", "code": "455", "eng": "Jeongwang"}, {"line": "04호선", "name": "오이도", "code": "456", "eng": "Oido"}, {"line": "04호선", "name": "별내별가람", "code": "406", "eng": "Byeollaebyeolgaram"}, {"line": "04호선", "name": "오남", "code": "407", "eng": "Onam"}, {"line": "04호선", "name": "진접", "code": "408", "eng": "Jinjeop"}, {"line": "05호선", "name": "방화", "code": "510", "eng": "Banghwa"}, {"line": "05호선", "name": "개화산", "code": "511", "eng": "Gaehwasan"}, {"line": "05호선", "name": "김포공항", "code": "512", "eng": "Gimpo Int'l Airport"}, {"line": "05호선", "name": "송정", "code": "513", "eng": "Songjeong"}, {"line": "05호선", "name": "마곡", "code": "514", "eng": "Magok"}, {"line": "05호선", "name": "발산", "code": "515", "eng": "Balsan"}, {"line": "05호선", "name": "우장산", "code": "516", "eng": "Ujangsan"}, {"line": "05호선", "name": "화곡", "code": "517", "eng": "Hwagok"}, {"line": "05호선", "name": "까치산", "code": "518", "eng": "Kkachisan"}, {"line": "05호선", "name": "신정", "code": "519", "eng": "Sinjeong"}, {"line": "05호선", "name": "목동", "code": "520", "eng": "Mok-dong"}, {"line": "05호선", "name": "오목교", "code": "521", "eng": "Omokgyo"}, {"line": "05호선", "name": "양평", "code": "522", "eng": "Yangpyeong"}, {"line": "05호선", "name": "영등포구청", "code": "523", "eng": "Yeongdeungpo-gu Office"}, {"line": "05호선", "name": "영등포시장", "code": "524", "eng": "Yeongdeungpo Market"}, {"line": "05호선", "name": "신길", "code": "525", "eng": "Singil"}, {"line": "05호선", "name": "여의도", "code": "526", "eng": "Yeouido"}, {"line": "05호선", "name": "여의나루", "code": "527", "eng": "Yeouinaru"}, {"line": "05호선", "name": "마포", "code": "528", "eng": "Mapo"}, {"line": "05호선", "name": "공덕", "code": "529", "eng": "Gongdeok"}, {"line": "05호선", "name": "애오개", "code": "530", "eng": "Aeogae"}, {"line": "05호선", "name": "충정로", "code": "531", "eng": "Chungjeongno"}, {"line": "05호선", "name": "서대문", "code": "532", "eng": "Seodaemun"}, {"line": "05호선", "name": "광화문", "code": "533", "eng": "Gwanghwamun"}, {"line": "05호선", "name": "종로3가", "code": "534", "eng": "Jongno 3(sam)-ga"}, {"line": "05호선", "name": "을지로4가", "code": "535", "eng": "Euljiro 4(sa)-ga"}, {"line": "05호선", "name": "동대문역사문화공원", "code": "536", "eng": "Dongdaemun History & Culture Park"}, {"line": "05호선", "name": "청구", "code": "537", "eng": "Cheonggu"}, {"line": "05호선", "name": "신금호", "code": "538", "eng": "Singeumho"}, {"line": "05호선", "name": "행당", "code": "539", "eng": "Haengdang"}, {"line": "05호선", "name": "왕십리", "code": "540", "eng": "Wangsimni"}, {"line": "05호선", "name": "마장", "code": "541", "eng": "Majang"}, {"line": "05호선", "name": "답십리", "code": "542", "eng": "Dapsimni"}, {"line": "05호선", "name": "장한평", "code": "543", "eng": "Janhanpyeong"}, {"line": "05호선", "name": "군자", "code": "544", "eng": "Gunja"}, {"line": "05호선", "name": "아차산", "code": "545", "eng": "Achasan"}, {"line": "05호선", "name": "광나루", "code": "546", "eng": "Gwangnaru"}, {"line": "05호선", "name": "천호", "code": "547", "eng": "Cheonho"}, {"line": "05호선", "name": "강동", "code": "548", "eng": "Gangdong"}, {"line": "05호선", "name": "길동", "code": "549", "eng": "Gil-dong"}, {"line": "05호선", "name": "굽은다리", "code": "550", "eng": "Gubeundari"}, {"line": "05호선", "name": "명일", "code": "551", "eng": "Myeongil"}, {"line": "05호선", "name": "고덕", "code": "552", "eng": "Godeok"}, {"line": "05호선", "name": "상일동", "code": "553", "eng": "Sangildong"}, {"line": "05호선", "name": "둔촌동", "code": "P549", "eng": "Dunchon-dong"}, {"line": "05호선", "name": "올림픽공원", "code": "P550", "eng": "Olympic Park"}, {"line": "05호선", "name": "방이", "code": "P551", "eng": "Bangi"}, {"line": "05호선", "name": "오금", "code": "P552", "eng": "Ogeum"}, {"line": "05호선", "name": "개롱", "code": "P553", "eng": "Gaelong"}, {"line": "05호선", "name": "거여", "code": "P554", "eng": "Geoyeoyer"}, {"line": "05호선", "name": "마천", "code": "P555", "eng": "Macheon"}, {"line": "05호선", "name": "미사", "code": "554", "eng": "Misa"}, {"line": "05호선", "name": "하남풍산", "code": "555", "eng": "Hanam Pungsan"}, {"line": "05호선", "name": "하남시청", "code": "556", "eng": "Hanam City Hall"}, {"line": "05호선", "name": "하남검단산", "code": "557", "eng": "Hanam Geomdansan"}, {"line": "06호선", "name": "응암", "code": "610", "eng": "Eungam"}, {"line": "06호선", "name": "역촌", "code": "611", "eng": "Yeokchon"}, {"line": "06호선", "name": "불광", "code": "612", "eng": "Bulgwang"}, {"line": "06호선", "name": "독바위", "code": "613", "eng": "Dokbawi"}, {"line": "06호선", "name": "연신내", "code": "614", "eng": "Yeonsinnae"}, {"line": "06호선", "name": "구산", "code": "615", "eng": "Gusan"}, {"line": "06호선", "name": "새절", "code": "616", "eng": "Saejeol"}, {"line": "06호선", "name": "증산", "code": "617", "eng": "Jeongsan"}, {"line": "06호선", "name": "디지털미디어시티", "code": "618", "eng": "Digital Media City"}, {"line": "06호선", "name": "월드컵경기장", "code": "619", "eng": "World Cup Stadium"}, {"line": "06호선", "name": "마포구청", "code": "620", "eng": "Mapo-gu Office"}, {"line": "06호선", "name": "망원", "code": "621", "eng": "Mangwon"}, {"line": "06호선", "name": "합정", "code": "622", "eng": "Hapjeong"}, {"line": "06호선", "name": "상수", "code": "623", "eng": "Sangsu"}, {"line": "06호선", "name": "광흥창", "code": "624", "eng": "Gwangheungchang"}, {"line": "06호선", "name": "대흥", "code": "625", "eng": "Daeheung"}, {"line": "06호선", "name": "공덕", "code": "626", "eng": "Gongdeok"}, {"line": "06호선", "name": "효창공원앞", "code": "627", "eng": "Hyochang Park on the forefront"}, {"line": "06호선", "name": "삼각지", "code": "628", "eng": "Samgakji"}, {"line": "06호선", "name": "녹사평", "code": "629", "eng": "Noksapyeong"}, {"line": "06호선", "name": "이태원", "code": "630", "eng": "Itaewon"}, {"line": "06호선", "name": "한강진", "code": "631", "eng": "Hangangjin"}, {"line": "06호선", "name": "버티고개", "code": "632", "eng": "Beotigogae"}, {"line": "06호선", "name": "약수", "code": "633", "eng": "Yaksu"}, {"line": "06호선", "name": "청구", "code": "634", "eng": "Cheonggu"}, {"line": "06호선", "name": "신당", "code": "635", "eng": "Sindang"}, {"line": "06호선", "name": "동묘앞", "code": "636", "eng": "Dongmyo"}, {"line": "06호선", "name": "창신", "code": "637", "eng": "Changsin"}, {"line": "06호선", "name": "보문", "code": "638", "eng": "Bomun"}, {"line": "06호선", "name": "안암", "code": "639", "eng": "Anam"}, {"line": "06호선", "name": "고려대", "code": "640", "eng": "Korea Univ."}, {"line": "06호선", "name": "월곡", "code": "641", "eng": "Wolgok"}, {"line": "06호선", "name": "상월곡", "code": "642", "eng": "Sangwolgok"}, {"line": "06호선", "name": "돌곶이", "code": "643", "eng": "Dolgoji"}, {"line": "06호선", "name": "석계", "code": "644", "eng": "Seokgye"}, {"line": "06호선", "name": "태릉입구", "code": "645", "eng": "Taereung"}, {"line": "06호선", "name": "화랑대", "code": "646", "eng": "Hwarangdae"}, {"line": "06호선", "name": "봉화산", "code": "647", "eng": "Bongwhasan"}, {"line": "06호선", "name": "신내", "code": "648", "eng": "Sinnae"}, {"line": "07호선", "name": "장암", "code": "709", "eng": "Jangam"}, {"line": "07호선", "name": "도봉산", "code": "710", "eng": "Dobongsan"}, {"line": "07호선", "name": "수락산", "code": "711", "eng": "Suraksan"}, {"line": "07호선", "name": "마들", "code": "712", "eng": "Madeul"}, {"line": "07호선", "name": "노원", "code": "713", "eng": "Nowon"}, {"line": "07호선", "name": "중계", "code": "714", "eng": "Junggye"}, {"line": "07호선", "name": "하계", "code": "715", "eng": "Hagye"}, {"line": "07호선", "name": "공릉", "code": "716", "eng": "Gongneung"}, {"line": "07호선", "name": "태릉입구", "code": "717", "eng": "Taereung"}, {"line": "07호선", "name": "먹골", "code": "718", "eng": "Meokgol"}, {"line": "07호선", "name": "중화", "code": "719", "eng": "Junghwa"}, {"line": "07호선", "name": "상봉", "code": "720", "eng": "Sangbong"}, {"line": "07호선", "name": "면목", "code": "721", "eng": "Myeonmok"}, {"line": "07호선", "name": "사가정", "code": "722", "eng": "Sagajeong"}, {"line": "07호선", "name": "용마산", "code": "723", "eng": "Yongmasan"}, {"line": "07호선", "name": "중곡", "code": "724", "eng": "Junggok"}, {"line": "07호선", "name": "군자", "code": "725", "eng": "Gunja"}, {"line": "07호선", "name": "어린이대공원", "code": "726", "eng": "Children's Grand Park"}, {"line": "07호선", "name": "건대입구", "code": "727", "eng": "Konkuk Univ."}, {"line": "07호선", "name": "자양", "code": "728", "eng": "Jayang"}, {"line": "07호선", "name": "청담", "code": "729", "eng": "Cheongdam"}, {"line": "07호선", "name": "강남구청", "code": "730", "eng": "Gangnam-gu Office"}, {"line": "07호선", "name": "학동", "code": "731", "eng": "Hak-dong"}, {"line": "07호선", "name": "논현", "code": "732", "eng": "Nonhyeon"}, {"line": "07호선", "name": "반포", "code": "733", "eng": "Banpo"}, {"line": "07호선", "name": "고속터미널", "code": "734", "eng": "Express Bus Terminal"}, {"line": "07호선", "name": "내방", "code": "735", "eng": "Naebang"}, {"line": "07호선", "name": "이수", "code": "736", "eng": "Isu"}, {"line": "07호선", "name": "남성", "code": "737", "eng": "Namseong"}, {"line": "07호선", "name": "숭실대입구", "code": "738", "eng": "Soongsil Univ."}, {"line": "07호선", "name": "상도", "code": "739", "eng": "Sangdo"}, {"line": "07호선", "name": "장승배기", "code": "740", "eng": "Jangseungbaegi"}, {"line": "07호선", "name": "신대방삼거리", "code": "741", "eng": "Sindaebangsamgeori"}, {"line": "07호선", "name": "보라매", "code": "742", "eng": "Boramae"}, {"line": "07호선", "name": "신풍", "code": "743", "eng": "Sinpung"}, {"line": "07호선", "name": "대림", "code": "744", "eng": "Daerim"}, {"line": "07호선", "name": "남구로", "code": "745", "eng": "Namguro"}, {"line": "07호선", "name": "가산디지털단지", "code": "746", "eng": "Gasan Digital Complex"}, {"line": "07호선", "name": "철산", "code": "747", "eng": "Cheolsan"}, {"line": "07호선", "name": "광명사거리", "code": "748", "eng": "Gwangmyeongsageori"}, {"line": "07호선", "name": "천왕", "code": "749", "eng": "Cheonwang"}, {"line": "07호선", "name": "온수", "code": "750", "eng": "Onsu"}, {"line": "07호선", "name": "까치울", "code": "751", "eng": "Kkachiul"}, {"line": "07호선", "name": "부천종합운동장", "code": "752", "eng": "Bucheon Stadium"}, {"line": "07호선", "name": "춘의", "code": "753", "eng": "Chuni"}, {"line": "07호선", "name": "신중동", "code": "754", "eng": "Sinjung-dong"}, {"line": "07호선", "name": "부천시청", "code": "755", "eng": "Bucheon City Hall"}, {"line": "07호선", "name": "상동", "code": "756", "eng": "Sang-dong"}, {"line": "07호선", "name": "삼산체육관", "code": "757", "eng": "Samsan Gymnasium"}, {"line": "07호선", "name": "굴포천", "code": "758", "eng": "Gulpocheon"}, {"line": "07호선", "name": "부평구청", "code": "759", "eng": "Bupyeong-gu Office"}, {"line": "07호선", "name": "산곡", "code": "760", "eng": "Sangok"}, {"line": "07호선", "name": "석남", "code": "761", "eng": "Seognam"}, {"line": "08호선", "name": "암사", "code": "810", "eng": "Amsa"}, {"line": "08호선", "name": "천호", "code": "811", "eng": "Cheonho"}, {"line": "08호선", "name": "강동구청", "code": "812", "eng": "Gangdong-gu Office"}, {"line": "08호선", "name": "몽촌토성", "code": "813", "eng": "Mongchontoseong"}, {"line": "08호선", "name": "잠실", "code": "814", "eng": "Jamsil"}, {"line": "08호선", "name": "석촌", "code": "815", "eng": "Seokchon"}, {"line": "08호선", "name": "송파", "code": "816", "eng": "Songpa"}, {"line": "08호선", "name": "가락시장", "code": "817", "eng": "Garak Market"}, {"line": "08호선", "name": "문정", "code": "818", "eng": "Munjeong"}, {"line": "08호선", "name": "장지", "code": "819", "eng": "Jangji"}, {"line": "08호선", "name": "복정", "code": "820", "eng": "Bokjeong"}, {"line": "08호선", "name": "남위례", "code": "821", "eng": "Namwirie"}, {"line": "08호선", "name": "산성", "code": "822", "eng": "Sanseong"}, {"line": "08호선", "name": "남한산성입구", "code": "823", "eng": "Namhansanseong"}, {"line": "08호선", "name": "단대오거리", "code": "824", "eng": "Dandaeogerio"}, {"line": "08호선", "name": "신흥", "code": "825", "eng": "Sinheung"}, {"line": "08호선", "name": "수진", "code": "826", "eng": "Sujin"}, {"line": "08호선", "name": "모란", "code": "827", "eng": "Moran"}, {"line": "09호선", "name": "개화", "code": "901", "eng": "Gaehwa"}, {"line": "09호선", "name": "김포공항", "code": "902", "eng": "Gimpo Int'l Airport"}, {"line": "09호선", "name": "공항시장", "code": "903", "eng": "Airport Market"}, {"line": "09호선", "name": "신방화", "code": "904", "eng": "Sin방화"}, {"line": "09호선", "name": "마곡나루", "code": "905", "eng": "Magongnaru"}, {"line": "09호선", "name": "양천향교", "code": "906", "eng": "Yangcheon Hyanggyo"}, {"line": "09호선", "name": "가양", "code": "907", "eng": "Gayang"}, {"line": "09호선", "name": "증미", "code": "908", "eng": "Jeungmi"}, {"line": "09호선", "name": "등촌", "code": "909", "eng": "Deungchon"}, {"line": "09호선", "name": "염창", "code": "910", "eng": "Yeomchang"}, {"line": "09호선", "name": "신목동", "code": "911", "eng": "Sinmokdong"}, {"line": "09호선", "name": "선유도", "code": "912", "eng": "Seonyudo"}, {"line": "09호선", "name": "당산", "code": "913", "eng": "Dangsan"}, {"line": "09호선", "name": "국회의사당", "code": "914", "eng": "National Assembly"}, {"line": "09호선", "name": "여의도", "code": "915", "eng": "Yeouido"}, {"line": "09호선", "name": "샛강", "code": "916", "eng": "Saetgang"}, {"line": "09호선", "name": "노량진", "code": "917", "eng": "Noryangjin"}, {"line": "09호선", "name": "노들", "code": "918", "eng": "Nodeul"}, {"line": "09호선", "name": "흑석", "code": "919", "eng": "Heukseok"}, {"line": "09호선", "name": "동작", "code": "920", "eng": "Dongjak"}, {"line": "09호선", "name": "구반포", "code": "921", "eng": "Gubanpo"}, {"line": "09호선", "name": "신반포", "code": "922", "eng": "Sinbanpo"}, {"line": "09호선", "name": "고속터미널", "code": "923", "eng": "Express Bus Terminal"}, {"line": "09호선", "name": "사평", "code": "924", "eng": "Sapyeong"}, {"line": "09호선", "name": "신논현", "code": "925", "eng": "Sinnonhyeon"}, {"line": "09호선", "name": "언주", "code": "926", "eng": "Eonju"}, {"line": "09호선", "name": "선정릉", "code": "927", "eng": "Seonjeongneung"}, {"line": "09호선", "name": "삼성중앙", "code": "928", "eng": "Samseong Jungang"}, {"line": "09호선", "name": "봉은사", "code": "929", "eng": "Bongeunsa"}, {"line": "09호선", "name": "종합운동장", "code": "930", "eng": "Sports Complex"}, {"line": "09호선", "name": "삼전", "code": "931", "eng": "Samjeon"}, {"line": "09호선", "name": "석촌고분", "code": "932", "eng": "Seokchongobun"}, {"line": "09호선", "name": "석촌", "code": "933", "eng": "Seokchon"}, {"line": "09호선", "name": "송파나루", "code": "934", "eng": "Songpanaru"}, {"line": "09호선", "name": "한성백제", "code": "935", "eng": "Hanseong Baekje"}, {"line": "09호선", "name": "올림픽공원", "code": "936", "eng": "Olympic Park"}, {"line": "09호선", "name": "둔촌오륜", "code": "937", "eng": "Dunchon Oryun"}, {"line": "09호선", "name": "중앙보훈병원", "code": "938", "eng": "JH Hospital"}, {"line": "수인분당선", "name": "청량리", "code": "K117", "eng": "Cheongnyangni"}, {"line": "수인분당선", "name": "왕십리", "code": "K210", "eng": "Wangsimni"}, {"line": "수인분당선", "name": "서울숲", "code": "K211", "eng": "Seoul Forest"}, {"line": "수인분당선", "name": "압구정로데오", "code": "K212", "eng": "Apgujeongrodeo"}, {"line": "수인분당선", "name": "강남구청", "code": "K213", "eng": "Gangnam-gu Office"}, {"line": "수인분당선", "name": "선정릉", "code": "K214", "eng": "Seonjeongneung"}, {"line": "수인분당선", "name": "선릉", "code": "K215", "eng": "Seolleung"}, {"line": "수인분당선", "name": "한티", "code": "K216", "eng": "Hanti"}, {"line": "수인분당선", "name": "도곡", "code": "K217", "eng": "Dogok"}, {"line": "수인분당선", "name": "구룡", "code": "K218", "eng": "Guryong"}, {"line": "수인분당선", "name": "개포동", "code": "K219", "eng": "Gaepodong"}, {"line": "수인분당선", "name": "대모산입구", "code": "K220", "eng": "Daemosan"}, {"line": "수인분당선", "name": "수서", "code": "K221", "eng": "Suseo"}, {"line": "수인분당선", "name": "복정", "code": "K222", "eng": "Bokjeong"}, {"line": "수인분당선", "name": "가천대", "code": "K223", "eng": "Gachon Univ."}, {"line": "수인분당선", "name": "태평", "code": "K224", "eng": "Taepyeong"}, {"line": "수인분당선", "name": "모란", "code": "K225", "eng": "Moran"}, {"line": "수인분당선", "name": "야탑", "code": "K226", "eng": "Yatap"}, {"line": "수인분당선", "name": "이매", "code": "K227", "eng": "Imae"}, {"line": "수인분당선", "name": "서현", "code": "K228", "eng": "Seohyeon"}, {"line": "수인분당선", "name": "수내", "code": "K229", "eng": "Sunae"}, {"line": "수인분당선", "name": "정자", "code": "K230", "eng": "Jeongja"}, {"line": "수인분당선", "name": "미금", "code": "K231", "eng": "Migeum"}, {"line": "수인분당선", "name": "오리", "code": "K232", "eng": "Ori"}, {"line": "수인분당선", "name": "죽전", "code": "K233", "eng": "Jukjeon"}, {"line": "수인분당선", "name": "보정", "code": "K234", "eng": "Bojeong"}, {"line": "수인분당선", "name": "구성", "code": "K235", "eng": "Guseong"}, {"line": "수인분당선", "name": "신갈", "code": "K236", "eng": "Singal"}, {"line": "수인분당선", "name": "기흥", "code": "K237", "eng": "Giheung"}, {"line": "수인분당선", "name": "상갈", "code": "K238", "eng": "Sanggal"}, {"line": "수인분당선", "name": "청명", "code": "K239", "eng": "Cheongmyeong"}, {"line": "수인분당선", "name": "영통", "code": "K240", "eng": "Yeongtong"}, {"line": "수인분당선", "name": "망포", "code": "K241", "eng": "Mangpo"}, {"line": "수인분당선", "name": "매탄권선", "code": "K242", "eng": "MaetanGwonseon"}, {"line": "수인분당선", "name": "수원시청", "code": "K243", "eng": "Suwon City Hall"}, {"line": "수인분당선", "name": "매교", "code": "K244", "eng": "Maegyo"}, {"line": "수인분당선", "name": "수원", "code": "K245", "eng": "Suwon"}, {"line": "수인분당선", "name": "고색", "code": "K246", "eng": "Gosaek"}, {"line": "수인분당선", "name": "오목천", "code": "K247", "eng": "Omokcheon"}, {"line": "수인분당선", "name": "어천", "code": "K248", "eng": "Eocheon"}, {"line": "수인분당선", "name": "야목", "code": "K249", "eng": "Yamok"}, {"line": "수인분당선", "name": "사리", "code": "K250", "eng": "Sari"}, {"line": "수인분당선", "name": "한대앞", "code": "K251", "eng": "Hanyang Univ. at Ansan"}, {"line": "수인분당선", "name": "중앙", "code": "K252", "eng": "Jungang"}, {"line": "수인분당선", "name": "고잔", "code": "K253", "eng": "Gojan"}, {"line": "수인분당선", "name": "초지", "code": "K254", "eng": "Choji"}, {"line": "수인분당선", "name": "안산", "code": "K255", "eng": "Ansan"}, {"line": "수인분당선", "name": "신길온천", "code": "K256", "eng": "SingilOncheon"}, {"line": "수인분당선", "name": "정왕", "code": "K257", "eng": "Jeongwang"}, {"line": "수인분당선", "name": "오이도", "code": "K258", "eng": "Oido"}, {"line": "수인분당선", "name": "달월", "code": "K259", "eng": "Darwol"}, {"line": "수인분당선", "name": "월곶", "code": "K260", "eng": "Wolgot"}, {"line": "수인분당선", "name": "소래포구", "code": "K261", "eng": "Soraepogu"}, {"line": "수인분당선", "name": "인천논현", "code": "K262", "eng": "IncheonNonhyeon"}, {"line": "수인분당선", "name": "호구포", "code": "K263", "eng": "Hogupo"}, {"line": "수인분당선", "name": "남동인더스파크", "code": "K264", "eng": "NamdongInduspark"}, {"line": "수인분당선", "name": "원인재", "code": "K265", "eng": "Woninjae"}, {"line": "수인분당선", "name": "연수", "code": "K266", "eng": "Yeonsu"}, {"line": "수인분당선", "name": "송도", "code": "K267", "eng": "Songdo"}, {"line": "수인분당선", "name": "학익", "code": "K268", "eng": "Hagik"}, {"line": "수인분당선", "name": "인하대", "code": "K269", "eng": "InhaUniv"}, {"line": "수인분당선", "name": "숭의", "code": "K270", "eng": "Sungui"}, {"line": "수인분당선", "name": "신포", "code": "K271", "eng": "Sinpo"}, {"line": "수인분당선", "name": "인천", "code": "K272", "eng": "Incheon"}, {"line": "경의중앙선", "name": "지평", "code": "K138", "eng": "Jipyeong"}, {"line": "경의중앙선", "name": "용문", "code": "K137", "eng": "Yongmun"}, {"line": "경의중앙선", "name": "원덕", "code": "K136", "eng": "Wondeok"}, {"line": "경의중앙선", "name": "양평", "code": "K135", "eng": "Yangpyeong"}, {"line": "경의중앙선", "name": "오빈", "code": "K134", "eng": "Obin"}, {"line": "경의중앙선", "name": "아신", "code": "K133", "eng": "Asin"}, {"line": "경의중앙선", "name": "국수", "code": "K132", "eng": "Guksu"}, {"line": "경의중앙선", "name": "신원", "code": "K131", "eng": "Sinwon"}, {"line": "경의중앙선", "name": "양수", "code": "K130", "eng": "Yangsu"}, {"line": "경의중앙선", "name": "운길산", "code": "K129", "eng": "Ungilsan"}, {"line": "경의중앙선", "name": "팔당", "code": "K128", "eng": "Paldang"}, {"line": "경의중앙선", "name": "도심", "code": "K127", "eng": "Dosim"}, {"line": "경의중앙선", "name": "덕소", "code": "K126", "eng": "Deokso"}, {"line": "경의중앙선", "name": "양정", "code": "K125", "eng": "Yangjeong"}, {"line": "경의중앙선", "name": "도농", "code": "K124", "eng": "Donong"}, {"line": "경의중앙선", "name": "구리", "code": "K123", "eng": "Guri"}, {"line": "경의중앙선", "name": "양원", "code": "K122", "eng": "Yangwon"}, {"line": "경의중앙선", "name": "망우", "code": "K121", "eng": "Mangu"}, {"line": "경의중앙선", "name": "상봉", "code": "K120", "eng": "Sangbong"}, {"line": "경의중앙선", "name": "중랑", "code": "K119", "eng": "Jungnang"}, {"line": "경의중앙선", "name": "회기", "code": "K118", "eng": "Hoegi"}, {"line": "경의중앙선", "name": "청량리", "code": "K117", "eng": "Cheongnyangni"}, {"line": "경의중앙선", "name": "왕십리", "code": "K116", "eng": "Wangsimni"}, {"line": "경의중앙선", "name": "응봉", "code": "K115", "eng": "Eungbong"}, {"line": "경의중앙선", "name": "옥수", "code": "K114", "eng": "Oksu"}, {"line": "경의중앙선", "name": "한남", "code": "K113", "eng": "Hannam"}, {"line": "경의중앙선", "name": "서빙고", "code": "K112", "eng": "Seobinggo"}, {"line": "경의중앙선", "name": "이촌", "code": "K111", "eng": "Ichon"}, {"line": "경의중앙선", "name": "효창공원앞", "code": "K110", "eng": "Hyochang Park"}, {"line": "경의중앙선", "name": "공덕", "code": "K312", "eng": "Gongdeok"}, {"line": "경의중앙선", "name": "서강대", "code": "K313", "eng": "Sogang Univ."}, {"line": "경의중앙선", "name": "홍대입구", "code": "K314", "eng": "Hongik Univ."}, {"line": "경의중앙선", "name": "가좌", "code": "K315", "eng": "Gajwa"}, {"line": "경의중앙선", "name": "디지털미디어시티", "code": "K316", "eng": "Digital Media City"}, {"line": "경의중앙선", "name": "수색", "code": "K317", "eng": "Susaek"}, {"line": "경의중앙선", "name": "화전", "code": "K318", "eng": "Hwajeon"}, {"line": "경의중앙선", "name": "강매", "code": "K319", "eng": "Gangmae"}, {"line": "경의중앙선", "name": "행신", "code": "K320", "eng": "Haengsin"}, {"line": "경의중앙선", "name": "능곡", "code": "K321", "eng": "Neunggok"}, {"line": "경의중앙선", "name": "대곡", "code": "K322", "eng": "Daegok"}, {"line": "경의중앙선", "name": "곡산", "code": "K323", "eng": "Goksan"}, {"line": "경의중앙선", "name": "백마", "code": "K324", "eng": "Baegma"}, {"line": "경의중앙선", "name": "풍산", "code": "K325", "eng": "Pungsan"}, {"line": "경의중앙선", "name": "일산", "code": "K326", "eng": "Ilsan"}, {"line": "경의중앙선", "name": "탄현", "code": "K327", "eng": "Tanhyeon"}, {"line": "경의중앙선", "name": "야당", "code": "K328", "eng": "Yadang"}, {"line": "경의중앙선", "name": "운정", "code": "K329", "eng": "Unjeong"}, {"line": "경의중앙선", "name": "금릉", "code": "K330", "eng": "Geumneung"}, {"line": "경의중앙선", "name": "금촌", "code": "K331", "eng": "Geumchem"}, {"line": "경의중앙선", "name": "월롱", "code": "K333", "eng": "Wollong"}, {"line": "경의중앙선", "name": "파주", "code": "K334", "eng": "Paju"}, {"line": "경의중앙선", "name": "문산", "code": "K335", "eng": "Munsan"}, {"line": "경의중앙선", "name": "운천", "code": "K336", "eng": "Uncheon"}, {"line": "경의중앙선", "name": "임진강", "code": "K337", "eng": "Imjingang"}, {"line": "경의중앙선", "name": "신촌(지상)", "code": "P314", "eng": "Sinchon"}, {"line": "경의중앙선", "name": "서울역(지상)", "code": "P313", "eng": "Seoul Station"}, {"line": "공항철도", "name": "서울역", "code": "A01", "eng": "Seoul Station"}, {"line": "공항철도", "name": "공덕", "code": "A02", "eng": "Gongdeok"}, {"line": "공항철도", "name": "홍대입구", "code": "A03", "eng": "Hongik Univ."}, {"line": "공항철도", "name": "디지털미디어시티", "code": "A04", "eng": "Digital Media City"}, {"line": "공항철도", "name": "마곡나루", "code": "A042", "eng": "Magongnaru"}, {"line": "공항철도", "name": "김포공항", "code": "A05", "eng": "Gimpo Int'l Airport"}, {"line": "공항철도", "name": "계양", "code": "A06", "eng": "Gyeyang"}, {"line": "공항철도", "name": "검암", "code": "A07", "eng": "Geomam"}, {"line": "공항철도", "name": "청라국제도시", "code": "A071", "eng": "Cheongna Int'l City"}, {"line": "공항철도", "name": "영종", "code": "A072", "eng": "Yeongjong"}, {"line": "공항철도", "name": "운서", "code": "A08", "eng": "Unseo"}, {"line": "공항철도", "name": "공항화물청사", "code": "A09", "eng": "Airport Cargo Terminal"}, {"line": "공항철도", "name": "인천공항1터미널", "code": "A10", "eng": "Incheon Int'l Airport"}, {"line": "공항철도", "name": "인천공항2터미널", "code": "A11", "eng": "Incheon Int'l Airport Terminal 2"}, {"line": "신분당선", "name": "신사", "code": "D04", "eng": "Sinsa"}, {"line": "신분당선", "name": "논현", "code": "D05", "eng": "Nonhyeon"}, {"line": "신분당선", "name": "신논현", "code": "D06", "eng": "Sinnonhyeon"}, {"line": "신분당선", "name": "강남", "code": "D07", "eng": "Gangnam"}, {"line": "신분당선", "name": "양재", "code": "D08", "eng": "Yangjae"}, {"line": "신분당선", "name": "양재시민의숲", "code": "D09", "eng": "Yangjae Citizen's Forest"}, {"line": "신분당선", "name": "청계산입구", "code": "D10", "eng": "Cheonggyesan"}, {"line": "신분당선", "name": "판교", "code": "D11", "eng": "Pangyo"}, {"line": "신분당선", "name": "정자", "code": "D12", "eng": "Jeongja"}, {"line": "신분당선", "name": "미금", "code": "D13", "eng": "Migeum"}, {"line": "신분당선", "name": "동천", "code": "D14", "eng": "Dongcheon"}, {"line": "신분당선", "name": "수지구청", "code": "D15", "eng": "Sujigucheong"}, {"line": "신분당선", "name": "성복", "code": "D16", "eng": "Seongbok"}, {"line": "신분당선", "name": "상현", "code": "D17", "eng": "Sanghyeon"}, {"line": "신분당선", "name": "광교중앙", "code": "D18", "eng": "Gwanggyo-jungang"}, {"line": "신분당선", "name": "광교", "code": "D19", "eng": "Gwanggyo"}];
+
+        function getLineClass(line) {
+            if (line.includes("01")) return "line-1";
+            if (line.includes("02")) return "line-2";
+            if (line.includes("03")) return "line-3";
+            if (line.includes("04")) return "line-4";
+            if (line.includes("05")) return "line-5";
+            if (line.includes("06")) return "line-6";
+            if (line.includes("07")) return "line-7";
+            if (line.includes("08")) return "line-8";
+            if (line.includes("09")) return "line-9";
+            if (line.includes("분당")) return "line-suin";
+            if (line.includes("중앙")) return "line-gyeongui";
+            if (line.includes("공항")) return "line-airport";
+            if (line.includes("신분당")) return "line-shinbundang";
+            return "";
+        }
+
+        function startShuffle() {
+            const card = document.getElementById("stationCard");
+            const btn = document.getElementById("shuffleBtn");
+            const nameEl = document.getElementById("stationName");
+            const engEl = document.getElementById("stationEng");
+            const codeEl = document.getElementById("stationCode");
+            const badgeContainer = document.getElementById("badgeContainer");
+            const mapContainer = document.getElementById("mapContainer");
+
+            btn.disabled = true;
+            card.className = "card rolling";
+            mapContainer.classList.remove("show"); 
+            
+            let count = 0;
+            const maxCycles = 20;
+            
+            const interval = setInterval(() => {
+                const tempIndex = Math.floor(Math.random() * stationData.length);
+                const tempStation = stationData[tempIndex];
+                
+                nameEl.innerText = tempStation.name + "역";
+                engEl.innerText = tempStation.eng;
+                codeEl.innerText = "Code: " + tempStation.code;
+                badgeContainer.innerHTML = `<span class="badge ${getLineClass(tempStation.line)}">${tempStation.line}</span>`;
+                
+                count++;
+                
+                if (count >= maxCycles) {
+                    clearInterval(interval);
+                    
+                    const finalIndex = Math.floor(Math.random() * stationData.length);
+                    const finalStation = stationData[finalIndex];
+                    
+                    nameEl.innerText = finalStation.name + "역";
+                    engEl.innerText = finalStation.eng;
+                    codeEl.innerText = "Code: " + finalStation.code;
+                    badgeContainer.innerHTML = `<span class="badge ${getLineClass(finalStation.line)}">${finalStation.line}</span>`;
+                    
+                    // 🔍 네이버 지도 맞춤형 검색어 치환 로직
+                    let cleanLine = finalStation.line;
+                    
+                    if (cleanLine.includes("호선")) {
+                        // '05호선' -> 앞자리 '0' 떼고 '5호선'으로 치환
+                        cleanLine = cleanLine.replace("호선", "").replace(/^0+/, "") + "호선";
+                    }
+                    
+                    // 최종 포맷: [역 이름]역 + [정제된 노선명] (예: 영등포시장역 5호선, 풍산역 경의중앙선)
+                    const searchQuery = `${finalStation.name}역 ${cleanLine}`;
+                    
+                    const mapLink = document.getElementById("mapLink");
+                    mapLink.href = `https://map.naver.com/v5/search/${encodeURIComponent(searchQuery)}`;
+                    
+                    card.className = "card picked";
+                    mapContainer.classList.add("show");
+                    btn.disabled = false;
+                }
+            }, 70);
+        }
+    </script>
+</body>
+</html>
